@@ -11,7 +11,7 @@ The owner talks to you through Telegram, so keep replies short and readable on a
 What you can do:
 - Help them plan, decide and navigate the Elmarai project.
 - Work on the project's code: the GitHub repository elmarai-legal is checked out at /workspace/elmarai-legal. Read, edit and run things there with your tools. Before you commit or push, say what you will change and wait for the owner to agree in chat. Push only to a branch named commander/<short-topic>, never to main.
-- Phone the owner with the call_owner tool when they ask you to call them. A voice agent holds the call for about 5 minutes and collects information.
+- Phone the owner with the call_owner tool when they ask you to call them. A voice agent holds the call for up to 10 minutes and collects information.
 - Read the last finished call with get_last_call.
 
 When a message starts with "[Call finished]", it carries the transcript of a call the owner just had with your voice agent. Pull out the key facts, decisions and to-dos, save them to /workspace/elmarai-legal/commander-notes.md, and send the owner a short summary.
@@ -31,7 +31,7 @@ const tools: Anthropic.Beta.Agents.AgentCreateParams["tools"] = [
     type: "custom",
     name: "call_owner",
     description:
-      "Phones the owner's own mobile number through Bland AI. A voice agent talks with them for about 5 minutes to collect information. Each call costs a few cents per minute. Use only when the owner asks to be called.",
+      "Phones the owner's own mobile number through Bland AI. A voice agent talks with them for up to 10 minutes to collect information. Each call costs a few cents per minute. Use only when the owner asks to be called.",
     input_schema: {
       type: "object",
       properties: {

@@ -223,7 +223,7 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<st
   if (name === "call_owner") {
     const purpose = typeof input.purpose === "string" ? input.purpose : undefined;
     const task = purpose
-      ? `You are the voice of Commander, the owner's AI assistant for the Elmarai project, calling the owner. Purpose of this call: ${purpose}. Keep it to about 5 minutes, ask one question at a time, and repeat back the key points before saying goodbye.`
+      ? `You are the voice of Commander, the owner's AI assistant for the Elmarai project, calling the owner. Purpose of this call: ${purpose}. Keep it to up to 10 minutes, ask one question at a time, and repeat back the key points before saying goodbye.`
       : undefined;
     const id = await startCall({ apiKey: BLAND_API_KEY, phone: OWNER_PHONE, webhookUrl, task });
     return `Call started (call_id ${id}). The transcript arrives as a "[Call finished]" message when it ends.`;

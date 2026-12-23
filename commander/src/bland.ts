@@ -4,7 +4,7 @@
 const BLAND_API = "https://api.bland.ai/v1";
 
 export const DEFAULT_CALL_TASK = `You are the voice of "Commander", the owner's personal AI assistant for the Elmarai project.
-You are calling the owner because they asked you to. The call lasts about 5 minutes.
+You are calling the owner because they asked you to. The call lasts up to 10 minutes; wrap up politely before then.
 Your job is to collect information the Commander needs:
 1. Ask what they want worked on next for Elmarai, and why it matters.
 2. Ask about any deadlines, people involved, or decisions they are waiting on.
@@ -28,7 +28,7 @@ export async function startCall(opts: {
     model: process.env.BLAND_MODEL || "base",
     wait_for_greeting: true,
     record: true,
-    max_duration: Number(process.env.BLAND_MAX_MINUTES || 6),
+    max_duration: Number(process.env.BLAND_MAX_MINUTES || 10),
   };
   if (process.env.BLAND_VOICE) body.voice = process.env.BLAND_VOICE;
   if (opts.webhookUrl) body.webhook = opts.webhookUrl;

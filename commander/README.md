@@ -3,7 +3,7 @@
 Commander is your one agent for Elmarai. You talk to it on Telegram.
 
 - **Chat with it** about the project. It runs as a Claude managed agent with its own cloud workspace, where the `elmarai-legal` repo is checked out. It can read, edit and run code there, the way a Claude Code session does. It asks before it pushes, and it pushes only to `commander/...` branches.
-- **Type `call me`** and Bland phones you straight away for a check-in of about 5 minutes.
+- **Type `call me`** and Bland phones you straight away for a check-in of up to 10 minutes.
 - **When the call ends**, Bland sends the transcript back. Commander saves the key points to `commander-notes.md` in the repo and messages you a summary.
 
 Other commands: `/lastcall` shows the summary of your last call, and `/new` starts a fresh conversation.
