@@ -1,12 +1,9 @@
-// One-time setup: creates the Commander agent and its cloud environment on the
-// Claude Platform, then prints the IDs to put in your host's variables.
-// Run once:  npm run setup
-// Run again only to change the agent (it updates the existing agent if
-// COMMANDER_AGENT_ID is set, which makes a new version).
+// Creates (or updates) the Commander agent and its cloud environment on the
+// Claude Platform. The bot calls createCommander() on its first start; you can
+// also run `npm run setup` to apply prompt or tool changes to an existing agent.
 
 import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic();
 
 const SYSTEM = `You are Commander, the owner's single point of contact for the Elmarai project.
 The owner talks to you through Telegram, so keep replies short and readable on a phone: plain text, no tables, short lists at most.
@@ -56,34 +53,31 @@ const tools: Anthropic.Beta.Agents.AgentCreateParams["tools"] = [
   },
 ];
 
-let agentId = process.env.COMMANDER_AGENT_ID;
-if (agentId) {
-  const current = await client.beta.agents.retrieve(agentId);
-  const updated = await client.beta.agents.update(agentId, {
-    version: current.version,
-    system: SYSTEM,
-    tools,
-  });
-  console.log(`Updated agent ${agentId} to version ${updated.version}`);
-} else {
-  const agent = await client.beta.agents.create({
-    name: "Commander",
-    model: "claude-opus-5-5",
-    system: SYSTEM,
-    tools,
-  });
-  agentId = agent.id;
-  console.log(`COMMANDER_AGENT_ID=${agent.id}`);
+export async function createCommander(client: Anthropic, existing: { agentId?: string; environmentId?: string }) {
+  let agentId = existing.agentId;
+  if (agentId) {
+    const current = await client.beta.agents.retrieve(agentId);
+    await client.beta.agents.update(agentId, { version: current.version, system: SYSTEM, tools });
+  } else {
+    const agent = await client.beta.agents.create({ name: "Commander", model: "claude-opus-5-5", system: SYSTEM, tools });
+    agentId = agent.id;
+  }
+  let environmentId = existing.environmentId;
+  if (!environmentId) {
+    const environment = await client.beta.environments.create({
+      name: "commander",
+      config: { type: "cloud", networking: { type: "limited", allow_package_managers: true, allow_mcp_servers: false } },
+    });
+    environmentId = environment.id;
+  }
+  return { agentId, environmentId };
 }
 
-if (!process.env.COMMANDER_ENVIRONMENT_ID) {
-  const environment = await client.beta.environments.create({
-    name: "commander",
-    config: {
-      type: "cloud",
-      networking: { type: "limited", allow_package_managers: true, allow_mcp_servers: false },
-    },
+// `npm run setup`: create or update, and print the IDs.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const ids = await createCommander(new Anthropic(), {
+    agentId: process.env.COMMANDER_AGENT_ID,
+    environmentId: process.env.COMMANDER_ENVIRONMENT_ID,
   });
-  console.log(`COMMANDER_ENVIRONMENT_ID=${environment.id}`);
+  console.log(`COMMANDER_AGENT_ID=${ids.agentId}\nCOMMANDER_ENVIRONMENT_ID=${ids.environmentId}`);
 }
-console.log("\nAdd these lines to your host's variables (and to .env if you run it locally).");

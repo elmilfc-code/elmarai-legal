@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { startCall, type FinishedCall } from "./bland.ts";
+import { createCommander } from "./setup.ts";
 
 // ---------- configuration ----------
 
@@ -27,8 +28,6 @@ const TELEGRAM_TOKEN = need("TELEGRAM_BOT_TOKEN");
 const OWNER_CHAT_ID = Number(need("TELEGRAM_OWNER_ID"));
 const BLAND_API_KEY = need("BLAND_API_KEY");
 const OWNER_PHONE = need("OWNER_PHONE");
-const AGENT_ID = need("COMMANDER_AGENT_ID");
-const ENVIRONMENT_ID = need("COMMANDER_ENVIRONMENT_ID");
 need("ANTHROPIC_API_KEY");
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITHUB_REPO_URL = process.env.GITHUB_REPO_URL || "https://github.com/elmilfc-code/elmarai-legal";
@@ -51,11 +50,25 @@ mkdirSync(DATA_DIR, { recursive: true });
 const STATE_FILE = join(DATA_DIR, "state.json");
 const LAST_CALL_FILE = join(DATA_DIR, "last-call.json");
 
-type State = { sessionId?: string; telegramOffset?: number };
+type State = { sessionId?: string; telegramOffset?: number; agentId?: string; environmentId?: string };
 let state: State = readJson<State>(STATE_FILE) ?? {};
 function saveState() {
   writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 }
+// The agent is created on first start and its IDs kept in state, unless you
+// set COMMANDER_AGENT_ID / COMMANDER_ENVIRONMENT_ID yourself.
+if (process.env.COMMANDER_AGENT_ID) state.agentId = process.env.COMMANDER_AGENT_ID;
+if (process.env.COMMANDER_ENVIRONMENT_ID) state.environmentId = process.env.COMMANDER_ENVIRONMENT_ID;
+if (!state.agentId || !state.environmentId) {
+  const ids = await createCommander(client, { agentId: state.agentId, environmentId: state.environmentId });
+  state.agentId = ids.agentId;
+  state.environmentId = ids.environmentId;
+  saveState();
+  console.log(`Created Commander agent ${ids.agentId} in environment ${ids.environmentId}`);
+}
+const AGENT_ID = state.agentId;
+const ENVIRONMENT_ID = state.environmentId;
+
 function readJson<T>(file: string): T | undefined {
   try {
     return JSON.parse(readFileSync(file, "utf8")) as T;

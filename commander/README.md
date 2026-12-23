@@ -18,25 +18,13 @@ Other commands: `/lastcall` shows the summary of your last call, and `/new` star
 | GitHub (optional) | A fine-grained token: repository `elmarai-legal`, permission **Contents: Read and write** | github.com → Settings → Developer settings → Fine-grained tokens |
 | Railway | An account | railway.com (it runs the bot all day; check their current pricing) |
 
-## Step 1: Create the agent (once)
-
-On any computer with Node 22.9 or later, copy `.env.example` to `.env` in the `commander` folder and fill in `ANTHROPIC_API_KEY`. Then run:
-
-```
-cd commander
-npm install
-npm run setup
-```
-
-This prints `COMMANDER_AGENT_ID=...` and `COMMANDER_ENVIRONMENT_ID=...`. Keep both lines.
-
-## Step 2: Put it on Railway
+## Put it on Railway
 
 1. On Railway, choose **New Project → Deploy from GitHub repo → elmarai-legal**.
 2. Open the service's **Settings** and set **Root Directory** to `commander`. The start command `npm start` is picked up automatically.
 3. Under **Settings → Networking**, click **Generate Domain**. That address is your `PUBLIC_URL`.
-4. Add a **Volume** to the service, mounted at `/data`. It keeps your conversation and last call across restarts.
-5. Under **Variables**, add every line from `.env.example` and fill in the values:
+4. Add a **Volume** to the service, mounted at `/data`. It keeps the agent's IDs, your conversation and your last call across restarts. On its first start the bot creates the Commander agent on the Claude Platform by itself.
+5. Under **Variables**, add the lines from `.env.example` and fill in the values (leave the two `COMMANDER_` lines out):
    - `DATA_DIR=/data`
    - `WEBHOOK_SECRET`: any long random string, such as 40 random letters
    - `OWNER_PHONE`: your mobile number with country code, such as `+447700900123`
