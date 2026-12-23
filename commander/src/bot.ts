@@ -121,7 +121,7 @@ async function askOwner(question: string): Promise<boolean> {
 
 const HELP = `I'm Commander.
 - Talk to me about Elmarai: plans, questions, code changes.
-- "call me": I phone you now for a ~5 minute check-in.
+- "call me": I phone you now for a check-in of up to 10 minutes.
 - /lastcall: the summary of your last call.
 - /new: start a fresh conversation with me.`;
 
